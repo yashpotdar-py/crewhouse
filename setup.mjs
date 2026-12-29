@@ -1,5 +1,6 @@
 // Makes a house of your own from this kit and connects it to Claude Code and Orca. Read SETUP.md first.
 //   node setup.mjs check                       what this computer has and lacks; changes nothing
+//   node setup.mjs try                         asks Claude three words, to see that hooks run here and the models are there. Costs next to nothing
 //   node setup.mjs new <folder> <answers.json> makes the house: a new folder with its own Git history and no remote
 //   node setup.mjs next <folder>               does every step that needs no person, then says the one step that does. Run it until it says Finished
 //   node setup.mjs said <folder> <word>        the person did or decided that step: bot-ready, live-yes, live-no
@@ -45,6 +46,22 @@ function check() {
   if (clash.length) rows.push(`note    these agent pages are there already and are never overwritten: ${clash.join(', ')} (in ${slash(agents)}). If they are not from an earlier house, rename or move them first`);
   rows.push(`note    a good place for the house: ${/^[\w:/.-]+$/.test(slash(home)) ? `${slash(home)}/crew` : 'C:/crew (the user folder has a space or a special letter in its path, which commands trip over)'}`);
   say(...rows, '', bad ? `${bad} missing. Nothing was changed.` : 'All there. Nothing was changed.'); process.exitCode = bad ? 1 : 0;
+}
+
+// ---------- try ----------
+// The locks are hooks. A company can switch hooks off, or leave out a model, in ways no file on this computer shows. So it is tried.
+async function probe() {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'crewhouse-try-')), env = { ...process.env }; for (const k of ['CLAUDECODE', 'CLAUDE_CODE_ENTRYPOINT', 'CLAUDE_CODE_SESSION_ID']) delete env[k];
+  const ran = m => path.join(dir, m, 'ran.txt'), one = m => new Promise(done => {
+    const at = path.join(dir, m); fs.mkdirSync(path.join(at, '.claude'), { recursive: true }); fs.writeFileSync(path.join(at, 'hook.mjs'), "import fs from 'node:fs'; fs.writeFileSync(process.argv[2], 'yes');");
+    write(path.join(at, '.claude', 'settings.json'), { hooks: { UserPromptSubmit: [{ hooks: [{ type: 'command', command: slash(process.execPath), args: [slash(path.join(at, 'hook.mjs')), slash(ran(m))] }] }] } });
+    const p = spawn(`claude -p "Answer with the one word: ok" --model ${m}`, { cwd: at, env, shell: true, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'], timeout: 90_000 }); let out = ''; for (const s of [p.stdout, p.stderr]) s.on('data', d => out += d); p.on('close', code => done({ m, ok: code === 0, hook: fs.existsSync(ran(m)), out: out.trim().split('\n')[0].slice(0, 200) })); });
+  const got = await Promise.all(['claude-opus-5-6', 'claude-sonnet-5-6', 'haiku'].map(one)); try { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); } catch { /* Windows empties it */ }
+  const signed = got.some(g => g.ok), lines = [], stops = [];
+  if (got.some(g => g.hook)) lines.push('ok      hooks run here, so the locks work'); else { lines.push('MISSING hooks do not run here'); stops.push('hooks do not run here, so none of the locks would work. Usually a company policy (allowManagedHooksOnly or disableAllHooks): /status in Claude Code names the source. Do not go around it: the person asks whoever manages Claude there'); }
+  for (const g of got) if (g.ok) lines.push(`ok      ${g.m} answers`); else { lines.push(`${signed ? 'MISSING' : 'unknown'} ${g.m}: ${g.out || 'no answer'}`); if (signed) stops.push(`${g.m} does not answer: ${g.out || 'no answer'}. The crew needs it`); }
+  if (!signed) lines.push('note    No model could be asked from here. That is normal when the sign-in is a token, which Claude Code does not hand on to commands. Have the person run it in a terminal of their own: node setup.mjs try');
+  return { lines, stops, signed };
 }
 
 // ---------- new ----------
@@ -126,9 +143,10 @@ Backup: ${c.mainRemote ? `\`${c.mainRemote}\`` : 'off. Everything here exists on
 
 // ---------- next ----------
 const JOBS = { round: 'Crew: daily round', library: 'Crew: library' };
-function next(folder) {
+async function next(folder) {
   const house = path.resolve(folder || ''), at = slash(house), n = noted(house), cfg = read(path.join(house, 'running', 'config.json')), t = read(path.join(house, 'running', 'theme.json')), did = [];
   if (!n.tested) stop(`the house's own tests have not passed yet: node setup.mjs test ${at}`);
+  if (!n.tried && !process.env.HOUSE_SETUP_ORCA) { const p = await probe(); if (p.stops.length) { say(...p.lines); stop(p.stops.join('\n')); } note(house, { tried: p.signed }); }
   const ok = m => did.push(`ok   ${m}`), bots = path.join(home, '.orca', 'bots'), closed = run(house, 'gates/seal.mjs', 'status', '--bots', bots).ok, again = () => { if (closed || n.sealed) run(house, 'gates/seal.mjs', 'on', '--bots', bots); };
   const person = (...l) => { again(); say(...did, '', 'NOW THE PERSON:', ...l); process.exit(3); }, broke = m => { again(); say(...did); stop(m); };
   try { if (!orca('status').app?.running) throw new Error('Orca is not running'); } catch (e) { person(`Orca does not answer (${e.message.split('\n')[0]}). Open Orca, then run this again.`); }
@@ -201,6 +219,6 @@ function remove(folder) {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const [cmd, a, b] = process.argv.slice(2);
-  if (cmd === 'check') check(); else if (cmd === 'new' && a && b) make(a, b); else if (cmd === 'next' && a) next(a); else if (cmd === 'said' && a && b) said(a, b); else if (cmd === 'test' && a) await test(a); else if (cmd === 'backup' && a && b) backup(a, b); else if (cmd === 'restyle' && a) restyle(a); else if (cmd === 'update' && a) update(a); else if (cmd === 'remove' && a) remove(a);
-  else { say(...fs.readFileSync(fileURLToPath(import.meta.url), 'utf8').split('\n').filter(l => l.startsWith('//')).map(l => l.slice(3)).slice(0, 11)); process.exitCode = cmd ? 2 : 0; }
+  if (cmd === 'check') check(); else if (cmd === 'try') { const p = await probe(); say(...p.lines); process.exitCode = p.stops.length ? 1 : 0; } else if (cmd === 'new' && a && b) make(a, b); else if (cmd === 'next' && a) await next(a); else if (cmd === 'said' && a && b) said(a, b); else if (cmd === 'test' && a) await test(a); else if (cmd === 'backup' && a && b) backup(a, b); else if (cmd === 'restyle' && a) restyle(a); else if (cmd === 'update' && a) update(a); else if (cmd === 'remove' && a) remove(a);
+  else { say(...fs.readFileSync(fileURLToPath(import.meta.url), 'utf8').split('\n').filter(l => l.startsWith('//')).map(l => l.slice(3)).slice(0, 12)); process.exitCode = cmd ? 2 : 0; }
 }

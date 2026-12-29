@@ -11,6 +11,12 @@ const setup = (...a) => { const r = spawnSync(process.execPath, [path.join(kit, 
 const answers = (name, o) => { const f = path.join(base, name); fs.writeFileSync(f, JSON.stringify(o)); return f; };
 after(() => { spawnSync(process.execPath, [path.join(house, 'gates/seal.mjs'), 'off', '--bots', bots]); fs.rmSync(base, { recursive: true, force: true, maxRetries: 8, retryDelay: 250 }); });
 
+test('try: a computer where hooks are switched off, or a model is missing, is found out', () => {
+  const bin = path.join(base, 'bin'); fs.mkdirSync(bin); fs.writeFileSync(path.join(bin, 'claude.cmd'), `@"${process.execPath}" "%~dp0claude.mjs" %*\r\n`);
+  const tryIt = (hooks, missing) => { fs.writeFileSync(path.join(bin, 'claude.mjs'), `import fs from 'node:fs'; import { spawnSync } from 'node:child_process'; const m = process.argv.at(-1), h = JSON.parse(fs.readFileSync('.claude/settings.json')).hooks.UserPromptSubmit[0].hooks[0]; if (${hooks}) spawnSync(h.command, h.args); if (m === '${missing}') { console.log('no such model'); process.exit(1); } console.log('ok');`);
+    const key = Object.keys(env).find(k => /^path$/i.test(k)), r = spawnSync(process.execPath, [path.join(kit, 'setup.mjs'), 'try'], { encoding: 'utf8', env: { ...env, [key]: `${bin};${env[key]}` } }); return { code: r.status, out: r.stdout + r.stderr }; };
+  let r = tryIt(true, ''); assert.equal(r.code, 0, r.out); assert.match(r.out, /hooks run here/); r = tryIt(false, ''); assert.equal(r.code, 1); assert.match(r.out, /MISSING hooks do not run/); r = tryIt(true, 'haiku'); assert.equal(r.code, 1); assert.match(r.out, /MISSING haiku: no such model/);
+});
 test('new: refuses what would go wrong later, and leaves nothing behind', () => {
   const ok = answers('ok.json', {}), no = (folder, file, re) => { const r = setup('new', folder, file); assert.equal(r.code, 1, r.out); assert.match(r.out, re); assert.ok(!fs.existsSync(folder) || folder === kit); };
   no(path.join(base, 'with space'), ok, /no spaces/); no(path.join(base, 'OneDrive', 'x'), ok, /synchronised/); no(path.join(kit, 'mine'), ok, /outside this kit/);

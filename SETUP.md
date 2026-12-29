@@ -12,7 +12,13 @@ Run everything from the kit's folder. `setup.mjs` changes nothing outside the ho
 node setup.mjs check
 ```
 
-Something is missing: say what and what it is for, and offer to help. Install nothing without a yes. If Claude Code is there but not signed in, they sign in themselves, the way they always do.
+```
+node setup.mjs try
+```
+
+This asks Claude three words, to see two things no file shows: that hooks run on this computer (the locks are hooks, and a company can switch them off), and that the models the crew uses are there for this account. `MISSING` in either: stop and tell the person who can change it, usually whoever manages Claude at their company. Never work around a company's policy. `unknown` because it is not signed in: normal when the sign-in is a token. Have the person open a terminal of their own in this folder and run the same line there.
+
+Something else is missing: say what and what it is for, and offer to help. Install nothing without a yes. If Claude Code is there but not signed in, they sign in themselves, the way they always do.
 
 Read the last line too: it names a good folder for the house.
 

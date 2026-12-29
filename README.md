@@ -73,6 +73,7 @@ A theme is one small file: names, a tone, a look. Two are in [`themes/`](themes)
 - It uses your Claude allowance. The crew runs on Opus, Sonnet and Haiku, each where it did best for its cost. The daily round costs nothing when nothing happened.
 - The computer has to be on, with Orca open. What was missed while it was off is caught up.
 - It has only been run on Windows. The locks need Windows permissions.
+- It is new. Its maker uses the system behind it, and the setup has been tried from start to end, but so far with a stand-in for Orca. If something does not fit on your computer, open an issue.
 - A newer version of this kit: `git pull`, then ask Claude to update your house. What you changed yourself is left alone.
 
 MIT licence. Not connected to Anthropic or Orca.
