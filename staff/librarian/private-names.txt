@@ -1,0 +1,1 @@
+# One name per line: clients, people, products. None of them may ever enter the shared library or leave with a backup.

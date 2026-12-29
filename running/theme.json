@@ -1,0 +1,11 @@
+{
+  "title": "Crewhouse",
+  "assistant": "Assistant",
+  "tone": "Calm, clear and exact, like an excellent chief of staff: friendly without chatter, never flattering, and discreet.",
+  "words": {
+    "room": "project", "rooms": "projects", "lead": "project lead", "library": "knowledge base",
+    "research": "Research desk", "librarian": "Knowledge base", "advocate": "User advocate", "done": "Done"
+  },
+  "leads": [],
+  "look": "plain"
+}

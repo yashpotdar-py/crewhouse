@@ -1,0 +1,19 @@
+{
+  "_": "Where the locked bots may work. ~ is the user folder, $house the house, $temp the Temp folder.",
+  "write": ["$house/rooms", "$house/library/inbox", "~/orca/workspaces", "$temp/claude"],
+  "read": ["$house", "~/.claude/agents", "~/.claude/skills", "~/.agents"],
+  "runners": ["engineer", "reviewer", "advocate"],
+  "botRoles": ["librarian"],
+  "unattended": ["librarian"],
+  "roleScripts": {
+    "assistant": ["$house/running/bot.mjs", "$house/room-template/room.mjs"],
+    "lead": ["$house/crew/ticket.mjs"],
+    "librarian": ["$house/library-tools/librarian.mjs"],
+    "researcher": ["$house/crew/researcher/open.mjs", "$house/crew/researcher/fetch.mjs", "$house/crew/researcher/quotes.mjs", "$house/crew/researcher/validate.mjs", "$house/crew/researcher/offer.mjs"],
+    "engineer": ["$house/crew/workspace.mjs", "$house/crew/look.mjs", "$house/crew/film.mjs"],
+    "designer": ["$house/crew/look.mjs", "$house/crew/film.mjs"],
+    "reviewer": ["$house/crew/look.mjs", "$house/crew/film.mjs"],
+    "advocate": ["$house/crew/look.mjs", "$house/crew/film.mjs"]
+  },
+  "mcpAllow": []
+}

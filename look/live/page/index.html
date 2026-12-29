@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Live</title><link rel="stylesheet" href="style.css"></head>
+<body data-t="dark">
+<main id="tree" hidden>
+ <div id="sky"><canvas id="c0"></canvas><canvas id="c1"></canvas><div id="say" aria-live="polite"><div class="big"></div><p></p><button class="again"></button></div><div id="labels"></div></div>
+ <aside id="feed"><h2></h2><ol></ol></aside>
+ <section id="crew"><header><b></b><span></span><button class="enter">Open its session</button></header><div id="line"></div><div id="quote"></div></section>
+</main>
+<main id="desks" hidden><header><b></b><span></span><button class="again"></button><button id="issues">GitHub issues</button></header><div id="cols"></div></main>
+<div id="replay" hidden><button id="pause">Pause</button><input id="cut" type="range" min="1" step="1" aria-label="Moment of the day"><time></time><button id="now">Back to now</button></div>
+<div id="lost" hidden role="alert"></div>
+<script type="module" src="main.js"></script></body></html>

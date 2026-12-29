@@ -1,0 +1,83 @@
+{
+  "model": "claude-opus-5-6",
+  "effortLevel": "medium",
+  "enableArtifact": false,
+  "disableBundledSkills": true,
+  "skillOverrides": { "orca-cli": "off", "orca-computer-use": "off", "orchestration": "off" },
+  "outputStyle": "lead",
+  "autoMemoryEnabled": false,
+  "env": {
+    "CLAUDE_CODE_SUBPROCESS_ENV_SCRUB": "1",
+    "GIT_CONFIG_COUNT": "4",
+    "GIT_CONFIG_KEY_0": "credential.helper",
+    "GIT_CONFIG_VALUE_0": "",
+    "GIT_CONFIG_KEY_1": "credential.https://github.com.helper",
+    "GIT_CONFIG_VALUE_1": "",
+    "GIT_TERMINAL_PROMPT": "0",
+    "GCM_INTERACTIVE": "never",
+    "GIT_SSH_COMMAND": "false",
+    "GH_CONFIG_DIR": "{{home}}/.orca/bots/no-github-sign-in",
+    "GIT_CONFIG_KEY_2": "safe.bareRepository",
+    "GIT_CONFIG_VALUE_2": "explicit",
+    "GIT_CONFIG_KEY_3": "core.fsmonitor",
+    "GIT_CONFIG_VALUE_3": "false"
+  },
+  "permissions": {
+    "defaultMode": "default",
+    "deny": [
+      "mcp__claude-artifacts__*",
+      "Read(~/.ssh/**)",
+      "Read(~/.claude/.credentials.json)",
+      "Read(~/.git-credentials)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "{{node}}",
+            "args": [
+              "{{house}}/gates/lock.mjs"
+            ],
+            "timeout": 10,
+            "onFailure": "block"
+          }
+        ]
+      }
+    ],
+    "PermissionRequest": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "{{node}}",
+            "args": [
+              "{{house}}/gates/lock.mjs"
+            ],
+            "timeout": 10,
+            "onFailure": "block"
+          }
+        ]
+      }
+    ],
+    "PreSkillShellCommand": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "{{node}}",
+            "args": [
+              "{{house}}/gates/lock.mjs"
+            ],
+            "timeout": 10,
+            "onFailure": "block"
+          }
+        ]
+      }
+    ]
+  }
+}

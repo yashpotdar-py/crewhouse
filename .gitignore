@@ -1,0 +1,17 @@
+# each room's product has its own repository
+rooms/*/code/
+# never saved anywhere
+.env
+.env.*
+*.key
+*.pem
+*.pfx
+secrets/
+# rebuilt or local
+node_modules/
+*.tmp
+.installed.json
+rooms/*/.claude/
+staff/*/.claude/
+# web pages as downloaded: large, often holding a site's own keys; the readable text beside them is kept
+rooms/*/research/*/pages/*.raw

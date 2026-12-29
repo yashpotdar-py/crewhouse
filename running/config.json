@@ -1,0 +1,11 @@
+{
+  "chief": "assistant",
+  "owner": null,
+  "repo": null,
+  "mainRemote": null,
+  "codeRemote": null,
+  "pictureRemote": null,
+  "keepHome": [],
+  "allowance": true,
+  "hours": { "morning": "07:30", "evening": "19:00", "night": "22:00" }
+}

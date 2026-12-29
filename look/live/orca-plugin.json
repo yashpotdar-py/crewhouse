@@ -1,0 +1,21 @@
+{
+  "manifestVersion": 2,
+  "id": "crewhouse-live",
+  "name": "Crewhouse: live",
+  "version": "1.0.0",
+  "description": "Who is working on what, right now. It reads the house's files and changes nothing in them.",
+  "license": "MIT",
+  "engines": { "orca": ">=1.4.300" },
+  "execution": "trusted-worker",
+  "pluginApi": 1,
+  "main": "worker.mjs",
+  "capabilities": [{ "kind": "workspace:read" }, { "kind": "workspace:write" }],
+  "contributes": {
+    "customEditors": [{ "id": "house", "title": "Live", "extensions": [".house"], "entry": "page/index.html", "frame": "isolated" }],
+    "commands": [
+      { "id": "tree", "title": "Who is at work" },
+      { "id": "desks", "title": "Who works on what", "replaces": "view.tasks" }
+    ],
+    "statusBarItems": [{ "id": "rooms", "text": "Rooms", "icon": "activity", "tooltip": "See who works on what", "alignment": "left", "command": "desks" }]
+  }
+}

@@ -1,0 +1,7 @@
+#!/bin/sh
+# A rebase rewrites files. With the seal on it would stop part way, so it is refused before it starts.
+top="$(git rev-parse --show-toplevel)"
+if node "$top/gates/seal.mjs" status | grep -Eq '^sealed .*[\\/](rules|gates|crew|room-template)$'; then
+  echo "The seal is on: run seal off first (node gates/seal.mjs off), then rebase, then seal on." >&2; exit 1
+fi
+exit 0

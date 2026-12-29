@@ -1,0 +1,9 @@
+#!/bin/sh
+# Looks at every commit about to be sent, not only the latest files.
+top="$(git rev-parse --show-toplevel)"; zero=0000000000000000000000000000000000000000
+while read -r _ new _ old; do
+  [ "$new" = "$zero" ] && continue
+  if [ "$old" = "$zero" ] || ! git cat-file -e "$old" 2>/dev/null; then range="$new"; else range="$new ^$old"; fi
+  node "$top/gates/key-check.mjs" --range "$range" || exit 1
+done
+exit 0
